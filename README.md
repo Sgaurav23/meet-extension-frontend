@@ -1,19 +1,20 @@
 # Ria — Meet Extension Frontend 🎙️✨
 
-**Ria** is a **React** and **Vite-based Chrome Extension** that captures Google Meet sessions and uses AI to generate automated meeting summaries, key takeaways, and structured transcripts.
+**Ria** is a **React** and **Vite-based Chrome Extension** built for **multilingual teams**. It captures Google Meet sessions where participants speak in different languages, transcribes speech in its **original language**, and generates a **unified, structured English recap**—complete with key decisions and action items.
 
-> **Note:** This repository contains the Chrome Extension frontend (`Manifest V3`). It communicates with a separate **Spring Boot backend** for audio processing, CRUD operations, and AI summary generation.
+> **Note:** This repository contains the Chrome Extension frontend (`Manifest V3`). It communicates with a separate **Spring Boot backend** (`meet-extension-backend`) for multilingual audio processing, CRUD operations, and AI summary generation.
 
 ---
 
 ## 🚀 Features
 
-- **Google Meet Audio & Session Capture:** Captures active meeting audio directly during Google Meet calls via `MeetingCapture`.
-- **AI-Powered Summaries:** Sends captured session data to the Spring Boot backend and displays clean, normalized AI summaries (`SummaryCard`).
+- **Built for Multilingual Teams:** Preserves spoken dialogue in its **original language** (`TranscriptSection`) while delivering a clear, standardized **English summary** (`SummaryCard`) for the entire team.
+- **Google Meet Audio & Session Capture:** Captures active meeting tab and microphone audio directly during Google Meet calls via `MeetingCapture`—without relying on Google Meet's built-in captions.
 - **Saved Summaries History:** Locally persists past meeting summaries using Chrome Storage (`SavedSummaries` & `callStorage.js`) for quick reference anytime.
-- **Interactive Transcript Viewer:** Allows users to review and inspect processed meeting transcripts (`TranscriptSection`).
+- **Offline Resilience & Retry:** Automatically queues interrupted uploads in `IndexedDB` and lets you retry summary generation without losing recordings.
 - **Custom React Hook Architecture:** Powered by `useRia.js` to streamline state management, backend communication, and extension lifecycle workflows.
 - **Responsive Extension UI:** Clean, intuitive interface featuring a `Welcome` onboarding view, `TopBar` navigation, and real-time status notifications (`FeedbackBanner`).
+
 
 ---
 
@@ -73,27 +74,33 @@ Before running this project locally, ensure you have:
 ## 📦 Installation & Local Setup
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/Sgaurav23/meet-extension-frontend.git
 cd meet-extension-frontend
 ```
 
 ### 2. Install Dependencies
+
 ```bash
 npm install
 ```
 
 ### 3. Configure Backend Endpoint
+
 Update the backend API URL inside `src/constants/summaryEndpoing.js` to point to your running Spring Boot server:
+
 ```javascript
 // Example inside src/constants/summaryEndpoing.js
 export const SUMMARY_ENDPOINT = "http://localhost:8080/api/summarize";
 ```
 
 ### 4. Build the Extension
+
 ```bash
 npm run build
 ```
+
 This compiles the React application into the **`dist/`** directory ready for Chrome.
 
 ---
@@ -119,7 +126,7 @@ This compiles the React application into the **`dist/`** directory ready for Chr
 
 ## 🔗 Related Repositories
 
-- **Backend Service:** [meet-extension-backend](https://github.com/Sgaurav23/meet-extension-backend) *(Spring Boot REST API, CRUD operations & Gemini AI Integration)*
+- **Backend Service:** [meet-extension-backend](https://github.com/Sgaurav23/meet-extension-backend) _(Spring Boot REST API, CRUD operations & Gemini AI Integration)_
 
 ---
 
