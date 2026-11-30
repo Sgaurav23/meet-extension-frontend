@@ -1,6 +1,5 @@
 const chromeApi = globalThis.chrome;
-const CAPTURE_KEY = 'meetCapture';
-const AUDIO_DB_NAME = 'meetbrief-audio';
+const AUDIO_DB_NAME = 'ria-audio';
 const AUDIO_STORE_NAME = 'recordings';
 
 let capture;
@@ -13,10 +12,19 @@ let audioChunks = [];
 let pendingAudio;
 let pendingAudioPersisted = false;
 
-async function saveCapture(nextCapture) {
+function saveCapture(nextCapture) {
   capture = nextCapture;
-  await chromeApi.storage.local.set({ [CAPTURE_KEY]: capture });
-  return capture;
+  return new Promise((resolve, reject) => {
+    chromeApi.runtime.sendMessage(
+      { target: 'background', action: 'save_capture', capture },
+      (response) => {
+        const error = chromeApi.runtime.lastError;
+        if (error) reject(new Error(error.message));
+        else if (response?.error) reject(new Error(response.error));
+        else resolve(capture);
+      },
+    );
+  });
 }
 
 function openAudioDatabase() {
@@ -75,12 +83,11 @@ async function releaseAudioResources() {
   audioContext = null;
 }
 
-async function startCapture({ streamId, title, tabId, summaryEndpoint }) {
+async function startCapture({ streamId, savedCapture, title, tabId, summaryEndpoint }) {
   if (recorder?.state === 'recording') {
     throw new Error('Audio capture is already running.');
   }
-  const stored = await chromeApi.storage.local.get(CAPTURE_KEY);
-  if (stored[CAPTURE_KEY]?.hasPendingAudio) {
+  if (savedCapture?.hasPendingAudio) {
     throw new Error('Retry the previous audio upload before starting another capture.');
   }
   await clearPendingAudio();
@@ -244,9 +251,8 @@ async function stopCapture() {
   }
 }
 
-async function retryAudioSummary() {
-  const stored = await chromeApi.storage.local.get(CAPTURE_KEY);
-  capture = stored[CAPTURE_KEY];
+async function retryAudioSummary(savedCapture) {
+  capture = savedCapture;
   if (!capture?.hasPendingAudio) {
     throw new Error('There is no saved audio available to retry.');
   }
@@ -274,7 +280,7 @@ chromeApi.runtime.onMessage.addListener((request, sender, sendResponse) => {
     : request.action === 'stop_audio_capture'
       ? stopCapture()
       : request.action === 'retry_audio_summary'
-        ? retryAudioSummary()
+        ? retryAudioSummary(request.savedCapture)
       : Promise.reject(new Error('Unknown audio capture action.'));
 
   operation

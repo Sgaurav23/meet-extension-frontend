@@ -13,7 +13,6 @@ function MeetingCapture({
     <section className="meeting-card" aria-label="Meeting capture">
       <div className="card-heading">
         <div>
-          <p className="section-kicker">NEW RECAP</p>
           <label className="title-label" htmlFor="meeting-title">Meeting title</label>
         </div>
         <span className="secure-label"><span aria-hidden="true">●</span> Saved on this device</span>
@@ -35,7 +34,7 @@ function MeetingCapture({
       >
         <span className="capture-icon" aria-hidden="true">{isWorking ? '…' : isCapturing ? '■' : '●'}</span>
         {isWorking ? 'Working…' : isCapturing ? 'Stop & create recap' : 'Start audio capture'}
-        <span className="button-arrow" aria-hidden="true">→</span>
+        {/* <span className="button-arrow" aria-hidden="true">→</span> */}
       </button>
       <p className="capture-hint">
         {isCapturing

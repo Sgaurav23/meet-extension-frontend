@@ -4,10 +4,11 @@ function TopBar({ isCapturing, backendAvailable }) {
   return (
     <header className="topbar">
       <div className="brand">
-        <div className="brand-mark" aria-hidden="true"><span /><span /><span /></div>
+        {/* <div className="brand-mark" aria-hidden="true"><span /><span /><span /></div> */}
         <div>
-          <p className="eyebrow">MEETING NOTES, MADE SIMPLE</p>
-          <h1>MeetBrief</h1>
+          
+          <h1 className="neon-title">Ria</h1>
+          <p className="eyebrow">MEETING MINUTES, MADE SIMPLE</p>
         </div>
       </div>
       <div className={`connection-badge ${isCapturing ? 'is-live' : ''}`} role="status">
@@ -15,7 +16,7 @@ function TopBar({ isCapturing, backendAvailable }) {
         {isCapturing ? 'Capturing' : backendAvailable === false ? 'Offline' : 'Ready'}
       </div>
     </header>
-  );
+  );  
 }
 
 TopBar.propTypes = {

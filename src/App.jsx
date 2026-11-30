@@ -6,7 +6,7 @@ import SummaryCard from './components/SummaryCard';
 import TopBar from './components/TopBar';
 import TranscriptSection from './components/TranscriptSection';
 import Welcome from './components/Welcome';
-import useMeetBrief from './hooks/useMeetBrief';
+import useRia from './hooks/useRia';
 import './index.css';
 
 function App() {
@@ -22,13 +22,14 @@ function App() {
     feedback,
     backendAvailable,
     fetchSummaries,
+    deleteSummaries,
     startCapture,
     stopCapture,
     retryAudioSummary,
     generateSummary,
     copyText,
     exportTranscript,
-  } = useMeetBrief();
+  } = useRia();
 
   return (
     <main className="app-shell">
@@ -63,6 +64,7 @@ function App() {
         selectedSummary={selectedSummary}
         loading={loadingSummaries}
         onRefresh={fetchSummaries}
+        onDelete={deleteSummaries}
         onSelect={setSelectedSummary}
       />
       <Footer backendAvailable={backendAvailable} />

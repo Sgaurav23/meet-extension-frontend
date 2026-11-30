@@ -1,36 +1,140 @@
-# MeetBrief
+# Ria — Meet Extension Frontend 🎙️✨
 
-MeetBrief is a Chrome extension popup that records Google Meet tab audio and microphone audio, transcribes the conversation, and creates a recap with the Spring Boot backend.
+**Ria** is a **React** and **Vite-based Chrome Extension** that captures Google Meet sessions and uses AI to generate automated meeting summaries, key takeaways, and structured transcripts.
 
-## Features
+> **Note:** This repository contains the Chrome Extension frontend (`Manifest V3`). It communicates with a separate **Spring Boot backend** for audio processing, CRUD operations, and AI summary generation.
 
-- Start and stop audio capture from the extension popup; recording continues if the popup is closed.
-- Transcribe the recorded audio in its original language without relying on Meet captions.
-- Set a meeting title, copy or download the transcript, and retry recap generation.
-- Generate, copy, and browse saved recaps. Recaps are cached in extension storage; failed audio uploads remain in local IndexedDB so they can be retried.
-- Receive clear feedback when Meet is not active or the backend cannot be reached.
+---
 
-## Backend
+## 🚀 Features
 
-When audio capture stops, the offscreen recorder sends the audio file as multipart form data to `POST /api/v1/summarize/audio`. The backend transcribes the audio in its original language, creates an English recap, and saves the recap.
+- **Google Meet Audio & Session Capture:** Captures active meeting audio directly during Google Meet calls via `MeetingCapture`.
+- **AI-Powered Summaries:** Sends captured session data to the Spring Boot backend and displays clean, normalized AI summaries (`SummaryCard`).
+- **Saved Summaries History:** Locally persists past meeting summaries using Chrome Storage (`SavedSummaries` & `callStorage.js`) for quick reference anytime.
+- **Interactive Transcript Viewer:** Allows users to review and inspect processed meeting transcripts (`TranscriptSection`).
+- **Custom React Hook Architecture:** Powered by `useRia.js` to streamline state management, backend communication, and extension lifecycle workflows.
+- **Responsive Extension UI:** Clean, intuitive interface featuring a `Welcome` onboarding view, `TopBar` navigation, and real-time status notifications (`FeedbackBanner`).
 
-The existing text endpoint remains available for retrying a recap from a transcript. It accepts `POST /api/v1/summarize` with:
+---
 
-```json
-{
-  "title": "Google Meet",
-  "rawTranscript": "..."
-}
+## 🛠️ Tech Stack
+
+- **Frontend:** React (JavaScript / JSX), Vite
+- **Extension Standard:** Chrome Manifest V3 (`chrome.storage`, `chrome.tabs`, `chrome.runtime`)
+- **Styling:** CSS (`index.css`)
+- **Backend (Separate Repo):** Java, Spring Boot, Gemini AI Service
+
+---
+
+## 📂 Project Structure
+
+```text
+meet-extension-frontend/
+├── public/
+│   └── manifest.json              # Chrome Extension Manifest V3 configuration
+├── src/
+│   ├── assets/
+│   │   └── react.svg              # Static assets
+│   ├── components/
+│   │   ├── FeedbackBanner.jsx     # Status, error, and success alert banners
+│   │   ├── Footer.jsx             # Extension footer component
+│   │   ├── MeetingCapture.jsx     # Active Google Meet session & audio capture controls
+│   │   ├── SavedSummaries.jsx     # List/history of locally saved meeting summaries
+│   │   ├── SummaryCard.jsx        # Formatted display card for AI-generated summaries
+│   │   ├── TopBar.jsx             # Header and navigation controls
+│   │   ├── TranscriptSection.jsx  # Processed meeting transcript viewer
+│   │   └── Welcome.jsx            # Initial landing/empty state screen
+│   ├── constants/
+│   │   └── summaryEndpoing.js     # Spring Boot backend API endpoint configuration
+│   ├── function/
+│   │   ├── callStorage.js         # Chrome local/sync storage helper functions
+│   │   └── normalizeSummary.js    # Data parser/formatter for backend summary responses
+│   ├── hooks/
+│   │   └── useRia.js              # Custom hook for AI summary requests & app state
+│   ├── App.jsx                    # Root UI layout and view orchestration
+│   ├── index.css                  # Global stylesheet
+│   └── main.jsx                   # React application entry point
+├── package.json
+└── vite.config.js                 # Vite build configuration
 ```
 
-The default endpoint is `http://localhost:8080/api/v1/summarize`. Set `VITE_SUMMARY_ENDPOINT` in the frontend environment to override it. If the endpoint uses another host, add its origin to `host_permissions` in `public/manifest.json`.
+---
 
-## Run locally
+## ⚙️ Prerequisites
 
-1. Set `GOOGLE_API_KEY` in the backend environment, then start the Spring Boot backend on the configured endpoint.
-2. Run `npm run build` in this directory.
-3. In Chrome, open `chrome://extensions`, enable Developer mode, and load the generated `dist` directory as an unpacked extension.
-4. Open or reload a Google Meet tab, then open MeetBrief from the toolbar.
-5. Enter a meeting title and select **Start audio capture**. Grant microphone access when Chrome asks. Stop the capture to upload the audio, transcribe it, and create a recap.
+Before running this project locally, ensure you have:
 
-Audio from the Meet tab and microphone is uploaded to the configured backend only after you stop recording. Chrome asks for microphone access, and recording will not start if access is denied. The extension stores the resulting transcript and recap locally. If processing fails, the captured audio is kept in local IndexedDB for retry, including after the browser is restarted. The backend accepts recordings up to 14 MB.
+1. **Node.js** (v18 or higher) & **npm**
+2. **Google Chrome** (or any Chromium-based browser)
+3. **Spring Boot Backend** running locally or deployed (refer to the [backend repository](https://github.com/Sgaurav23/meet-extension-backend) for setup)
+
+---
+
+## 📦 Installation & Local Setup
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/Sgaurav23/meet-extension-frontend.git
+cd meet-extension-frontend
+```
+
+### 2. Install Dependencies
+```bash
+npm install
+```
+
+### 3. Configure Backend Endpoint
+Update the backend API URL inside `src/constants/summaryEndpoing.js` to point to your running Spring Boot server:
+```javascript
+// Example inside src/constants/summaryEndpoing.js
+export const SUMMARY_ENDPOINT = "http://localhost:8080/api/summarize";
+```
+
+### 4. Build the Extension
+```bash
+npm run build
+```
+This compiles the React application into the **`dist/`** directory ready for Chrome.
+
+---
+
+## 🧩 Loading the Extension into Chrome
+
+1. Open Chrome and go to `chrome://extensions/`.
+2. Toggle **Developer mode** ON in the top-right corner.
+3. Click **Load unpacked**.
+4. Select the generated **`dist/`** folder from your project root.
+5. Pin the extension to your Chrome toolbar for easy access during Google Meet calls.
+
+---
+
+## 🔄 How It Works
+
+1. **Start/Join a Meet:** Open a Google Meet session and launch the extension.
+2. **Capture Audio:** Use `MeetingCapture` to record the active meeting audio stream.
+3. **Process & Summarize:** The `useRia` hook sends the recorded audio to the Spring Boot endpoint defined in `summaryEndpoing.js` for AI transcription and summarization.
+4. **Normalize & Save:** The backend response is formatted via `normalizeSummary.js`, rendered in `SummaryCard` and `TranscriptSection`, and saved locally via `callStorage.js` so it appears in `SavedSummaries`.
+
+---
+
+## 🔗 Related Repositories
+
+- **Backend Service:** [meet-extension-backend](https://github.com/Sgaurav23/meet-extension-backend) *(Spring Boot REST API, CRUD operations & Gemini AI Integration)*
+
+---
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome!
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/your-feature`)
+3. Commit your changes (`git commit -m 'Add your feature'`)
+4. Push to the branch (`git push origin feature/your-feature`)
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.

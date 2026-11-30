@@ -41,7 +41,7 @@ function parseSummary(result) {
   }
 }
 
-function useMeetBrief() {
+function useRia() {
   const [capture, setCapture] = useState({
     title: 'Google Meet',
     transcript: '',
@@ -71,6 +71,23 @@ function useMeetBrief() {
     setSelectedSummary(item);
     return item;
   }, []);
+
+  const deleteSummaries = useCallback(async () => {
+  try {
+    const response = await fetch(SUMMARY_ENDPOINT, {
+      method: 'DELETE',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error(`Failed to delete summaries (${response.status}).`);
+
+    await callStorage('set', { [SUMMARIES_KEY]: [] });
+    setSummaries([]);
+    setFeedback({ type: 'success', message: 'All meeting minutes cleared.' });
+  } catch (error) {
+    setFeedback({ type: 'error', message: error.message || 'Could not delete minutes.' });
+  }
+}, []);
+
 
   const fetchSummaries = useCallback(async () => {
     setLoadingSummaries(true);
@@ -172,7 +189,7 @@ function useMeetBrief() {
         summaryEndpoint: SUMMARY_ENDPOINT,
       });
       if (response?.error) throw new Error(response.error);
-      if (!response?.capture) throw new Error('MeetBrief could not start audio capture.');
+      if (!response?.capture) throw new Error('Ria could not start audio capture.');
       await callStorage('set', {
         meetActiveTabId: tab.id,
         [CAPTURE_KEY]: response.capture,
@@ -300,6 +317,7 @@ function useMeetBrief() {
     isWorking,
     feedback,
     backendAvailable,
+    deleteSummaries,
     fetchSummaries,
     startCapture,
     stopCapture,
@@ -310,4 +328,4 @@ function useMeetBrief() {
   };
 }
 
-export default useMeetBrief;
+export default useRia;

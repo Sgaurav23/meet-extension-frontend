@@ -2,10 +2,10 @@ function Welcome() {
   return (
     <section className="welcome">
       <div className="welcome-copy">
-        <p className="section-kicker">YOUR MEETING, RECAPTURED</p>
-        <h2>Stay in the<br /><span>conversation.</span></h2>
+        <p className="section-kicker">MULTILINGUAL MEETING MINUTES</p>
+        <h2>Every voice,<br /><span>one clear plan.</span></h2>
         <p className="welcome-description">
-          Capture meeting audio, transcribe multilingual conversations, and turn them into a useful recap.
+          Turn multilingual team discussions into structured meeting minutes—complete with key decisions, summaries, and action items.
         </p>
       </div>
       <div className="orbital-art" aria-hidden="true">
