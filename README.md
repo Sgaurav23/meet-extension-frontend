@@ -18,6 +18,14 @@
 
 ---
 
+## 💡 Why Raw Audio Instead of Caption Scraping?
+
+Most meeting extensions scrape text from Google Meet's live captions, which fails when captions are disabled, breaks on UI updates, and struggles with mixed-language conversations. 
+
+**Ria** solves this by capturing raw tab and microphone audio streams directly via browser APIs and processing the audio through a Spring Boot + Gemini multimodal pipeline—preserving **original-language transcripts** while delivering **clear English summaries** for multilingual teams.
+
+---
+
 ## 🛠️ Tech Stack
 
 - **Frontend:** React (JavaScript / JSX), Vite
